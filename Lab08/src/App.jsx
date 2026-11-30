@@ -4,6 +4,9 @@ import {
   guardarEstudiante,
   eliminarEstudiante,
 } from "./estudianteService";
+import BuscarEstudiante from "./components/estudiantes/BuscarEstudiante";
+import TablaEstudiante from "./components/estudiantes/TablaEstudiante";
+import FormEstudiante from "./components/estudiantes/FormEstudiante";
 
 /*
   ============================================================
@@ -198,121 +201,35 @@ function App() {
       <h1>Laboratorio 8 - React LMS</h1>
       <p>Introducción a React con separación de responsabilidades.</p>
 
-      <hr />
+      <FormEstudiante
+        form={form}
+        setForm={setForm}        
+        handleSubmit={handleSubmit}
+        handleCancel={handleCancel}
+      /> 
 
-      <h2>{form.id ? "Editar estudiante" : "Agregar estudiante"}</h2>
+      <BuscarEstudiante
+        search={search}
+        setSearch={setSearch}
+        students={students}
+        loading={loading}
+        handleSearch={handleSearch}
 
-      <form onSubmit={handleSubmit}>
-        <div style={{ display: "grid", gap: "10px", marginBottom: "20px" }}>
-          <input
-            type="text"
-            name="nombre"
-            placeholder="Nombre"
-            value={form.nombre}
-            onChange={handleChange}
-          />
+        handleClearSearch={handleClearSearch}
 
-          <input
-            type="text"
-            name="apellido"
-            placeholder="Apellido"
-            value={form.apellido}
-            onChange={handleChange}
-          />
+        handleEdit={handleEdit}
+        handleDelete={handleDelete}
+      />
 
-          <input
-            type="email"
-            name="correo"
-            placeholder="Correo"
-            value={form.correo}
-            onChange={handleChange}
-          />
-
-          <input
-            type="text"
-            name="carrera"
-            placeholder="Carrera"
-            value={form.carrera}
-            onChange={handleChange}
-          />
-
-          <input
-            type="date"
-            name="fecha_nacimiento"
-            value={form.Fecha_nacimiento}
-            onChange={handleChange}
-          />
-        </div>
-
-        <div style={{ display: "flex", gap: "10px", marginBottom: "20px" }}>
-          <button type="submit">
-            {form.id ? "Actualizar" : "Agregar"}
-          </button>
-          <button type="button" onClick={handleCancel}>
-            Cancelar
-          </button>
-        </div>
-      </form>
-
-      <hr />
-
-      <h2>Consulta de estudiantes</h2>
-
-      <div style={{ display: "flex", gap: "10px", marginBottom: "20px" }}>
-        <input
-          type="text"
-          placeholder="Buscar por nombre o apellido"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
+      {loading ? 
+        <p>Cargando estudiantes...</p> :
+        <TablaEstudiante
+          students={students}
+          handleEdit={handleEdit}
+          handleSubmit={handleSubmit}
+          handleDelete={handleDelete}
         />
-
-        <button onClick={handleSearch}>Buscar</button>
-        <button onClick={handleClearSearch}>Limpiar</button>
-      </div>
-
-      {loading ? (
-        <p>Cargando estudiantes...</p>
-      ) : (
-        <table
-          border="1"
-          cellPadding="8"
-          style={{ width: "100%", borderCollapse: "collapse" }}
-        >
-          <thead>
-            <tr>
-              <th>Nombre</th>
-              <th>Apellido</th>
-              <th>Correo</th>
-              <th>Carrera</th>
-              <th>Fecha Nacimiento</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            {students.length === 0 ? (
-              <tr>
-                <td colSpan="6">No hay estudiantes registrados</td>
-              </tr>
-            ) : (
-              students.map((student) => (
-                <tr key={student.id}>
-                  <td>{student.nombre}</td>
-                  <td>{student.apellido}</td>
-                  <td>{student.correo}</td>
-                  <td>{student.carrera}</td>
-                  <td>{student.Fecha_nacimiento || ""}</td>
-                  <td>
-                    <button onClick={() => handleEdit(student)}>Editar</button>{" "}
-                    <button onClick={() => handleDelete(student.id)}>
-                      Eliminar
-                    </button>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      )}
+      }
     </div>
   );
 }
