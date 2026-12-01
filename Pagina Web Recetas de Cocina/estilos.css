@@ -1,42 +1,38 @@
 /* ===================================================
    1. ESTILOS BASE Y PALETA DE COLORES GLOBAL
    =================================================== */
-
-/* Configuración del fondo general y tipografía del sitio */
 body {
-  background-color: #fdfbf7; /* Tono crema / marfil cálido */
-  color: #2d3748; /* Texto en gris oscuro */
+  background-color: #fdfbf7;
+  color: #2d3748;
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
   margin: 0;
   padding: 0;
 }
 
-
 /* ===================================================
    2. ESTRUCTURA GENERAL (HEADER, FOOTER Y MAIN)
    =================================================== */
-
-/* Encabezado y Pie de página con tono beige gastronómico */
-header, 
+header,
 footer {
   background-color: #f4efe6;
   color: #333333;
   text-align: center;
-  padding: 10px;
+  padding: 14px;
 }
 
-/* Ajustes específicos de compactación para el Header */
 header {
-  padding: 12px 20px 18px 20px;
+  padding: 14px 20px 18px 20px;
   border-bottom: 2px solid #e2d9cc;
 }
 
+footer {
+  margin-top: 40px;
+  border-top: 2px solid #e2d9cc;
+}
 
 /* ===================================================
    3. TIPOGRAFÍA Y JERARQUÍA DE TÍTULOS
    =================================================== */
-
-/* Estilo base para todos los títulos */
 .title {
   text-align: center;
   color: #2c2c2c;
@@ -44,20 +40,16 @@ header {
   margin: 0;
 }
 
-/* Título Principal de la Plataforma (Sabor & Arte) */
 #main-title {
   font-family: 'Playfair Display', 'Georgia', 'Times New Roman', serif;
   font-size: 2.1em;
   font-weight: 600;
   letter-spacing: 1.5px;
-  color: #b45309; /* Terracota profundo */
+  color: #b45309;
   margin-top: 0.1em;
   margin-bottom: 0.15em;
-  text-transform: none;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
-/* Subtítulo de la marca (GastroLab) */
 h2.title {
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
   font-size: 0.75em;
@@ -69,25 +61,23 @@ h2.title {
   opacity: 0.85;
 }
 
-
 /* ===================================================
    4. NAVEGACIÓN Y MENÚ EN FORMA DE PÍLDORA
    =================================================== */
-
 .nav-menu {
-  padding-top: 10px;
+  padding-top: 8px;
 }
 
 .nav-list {
   list-style-type: none;
   padding: 0;
+  margin: 0;
   display: flex;
   justify-content: center;
-  flex-wrap: wrap; /* Permite que los botones bajen de fila si no caben */
-  gap: 8px;        /* Espaciado uniforme entre píldoras */
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-/* Contenedor individual del botón del menú */
 .menu-item {
   margin: 4px;
   background-color: #d97706;
@@ -97,49 +87,58 @@ h2.title {
   overflow: hidden;
 }
 
-/* Enlace interno del menú */
 .menu-item a {
   display: inline-block;
   color: #ffffff;
   text-decoration: none;
   font-weight: 600;
   font-size: 0.9rem;
-  padding: 8px 18px; /* Padding reducido para evitar cortes de texto */
+  padding: 8px 18px;
   text-align: center;
   white-space: nowrap;
 }
 
-/* Interacción Hover y Clic en el menú */
-.menu-item:hover {
-  background-color: #b45309;
-  transform: translateY(-3px);
+.menu-item:hover,
+.menu-item.active {
+  background-color: #92400e;
+  transform: translateY(-2px);
   box-shadow: 0 6px 16px rgba(180, 83, 9, 0.4);
 }
 
-.menu-item:active {
-  transform: translateY(-1px);
-  box-shadow: 0 2px 6px rgba(180, 83, 9, 0.3);
+/* ===================================================
+   5. LANDING PAGE (HERO Y BENEFICIOS)
+   =================================================== */
+.hero-gastronomico {
+  background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+  border: 1px solid #fed7aa;
+  border-radius: 18px;
+  padding: 42px 28px;
+  box-shadow: 0 10px 25px rgba(180, 83, 9, 0.08);
 }
 
+.hero-badge {
+  display: inline-block;
+  background-color: #fef3c7;
+  color: #92400e;
+  border: 1px solid #f59e0b;
+  font-weight: 700;
+  font-size: 0.8rem;
+  padding: 5px 14px;
+  border-radius: 50px;
+  margin-bottom: 14px;
+}
+
+.feature-icon {
+  font-size: 2rem;
+  margin-bottom: 10px;
+}
 
 /* ===================================================
-   5. FORMULARIOS, CAMPOS Y ENTRADAS DE TEXTO
+   6. FORMULARIOS Y BOTONES
    =================================================== */
-
 .guardar-form {
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
   max-width: 800px;
   margin: 20px auto;
-}
-
-.form-group {
-  padding-bottom: 10px;
-}
-
-.form-group label {
-  display: block;
-  margin-left: 5px;
-  font-weight: bold;
 }
 
 .form-field {
@@ -151,17 +150,9 @@ h2.title {
   font-size: 0.88rem;
   font-weight: 600;
   color: #05090f;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
-.form-input {
-  width: 100%;
-  padding: 10px 0;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-}
-
-/* Cajas de entrada (.form-control) */
 .form-control {
   width: 100%;
   padding: 11px 14px;
@@ -180,11 +171,6 @@ h2.title {
   box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.15);
 }
 
-.form-control::placeholder {
-  color: #394e71;
-}
-
-/* Estructura de columnas en formularios */
 .form-row-2col {
   display: flex;
   gap: 20px;
@@ -198,67 +184,57 @@ h2.title {
 .form-button-container {
   display: flex;
   justify-content: center;
+  gap: 12px;
   width: 100%;
   margin-top: 24px;
 }
 
-
-/* ===================================================
-   6. BOTONES GENERALES Y ESTILOS DE ACCIÓN
-   =================================================== */
-
-/* Botón Primario de Bootstrap personalizado */
-.btn-primary {
-  background: linear-gradient(135deg, #d97706 0%, #b45309 100%) !important;
-  border: none !important;
-  color: #ffffff !important;
-  font-weight: 600;
-  border-radius: 25px !important;
-  box-shadow: 0 4px 10px rgba(217, 119, 6, 0.25);
-  transition: all 0.3s ease;
-}
-
-.btn-primary:hover {
-  background: linear-gradient(135deg, #b45309 0%, #92400e 100%) !important;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(217, 119, 6, 0.35);
-}
-
-/* Botones principales tipo "píldora" con degradado unificados */
-.btn_crear_receta, 
+.btn_crear_receta,
 .submit-button,
 .btn_explorar_receta {
   background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
   color: #ffffff;
-  padding: 12px 28px;
+  padding: 12px 26px;
   border: none;
   border-radius: 25px;
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
   font-weight: 600;
   font-size: 0.95rem;
-  letter-spacing: 0.5px;
   cursor: pointer;
-  outline: none;
+  text-decoration: none;
+  display: inline-block;
   white-space: nowrap;
   box-shadow: 0 4px 12px rgba(217, 119, 6, 0.25);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 0.3s ease;
 }
 
 .btn_crear_receta:hover,
 .submit-button:hover,
 .btn_explorar_receta:hover {
   background: linear-gradient(135deg, #b45309 0%, #92400e 100%);
+  color: #ffffff;
   transform: translateY(-2px);
   box-shadow: 0 6px 16px rgba(217, 119, 6, 0.35);
 }
 
+.btn-outline-terracota {
+  background: #ffffff;
+  color: #b45309;
+  border: 2px solid #d97706;
+  padding: 10px 24px;
+  border-radius: 25px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  display: inline-block;
+  transition: all 0.2s ease;
+}
 
-/* ===================================================
-   7. COMPONENTES, TARJETAS Y MULTIMEDIA
-   =================================================== */
+.btn-outline-terracota:hover {
+  background: #fff7ed;
+  color: #92400e;
+}
 
-/* Tarjetas y Contenedores */
-.card, 
+.card,
 .custom-fieldset {
   background-color: #ffffff;
   border: 1px solid #e2e8f0;
@@ -268,11 +244,8 @@ h2.title {
 
 .custom-fieldset {
   border: 1px solid #babfc6;
-  border-radius: 10px;
-  background-color: #ffffff;
   padding: 20px 28px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-  max-width: 800px;
+  max-width: 850px;
   margin: 0 auto;
 }
 
@@ -280,44 +253,12 @@ h2.title {
   font-weight: 700;
   font-size: 1.2rem;
   color: #0c0c15;
-  padding: 10px 10px;
+  padding: 6px 0;
 }
 
-.hero-gastronomico {
-  background-color: #fff7ed;
-  border-radius: 10px;
-  padding: 20px;
-}
-
-/* Reproductor de Video Embebido */
-#video-section {
-  display: flex;
-  justify-content: center;
-  margin: 20px 0;
-}
-
-#video-section iframe {
-  max-width: 100%;
-  width: 600px;
-  height: auto;
-  border-radius: 10px;
-  border: 5px solid #929292;
-}
-
-
-/* ===================================================
-   8. ADAPTABILIDAD RESPONSIVA Y CLASES DE UTILIDAD
-   =================================================== */
-
-/* Dispositivos Móviles (pantallas menores a 640px) */
 @media (max-width: 640px) {
   .form-row-2col {
     flex-direction: column;
     gap: 16px;
   }
-}
-
-/* Utilidad para ocultar elementos mediante JavaScript */
-.d-none {
-  display: none !important;
 }
