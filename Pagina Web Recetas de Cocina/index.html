@@ -1,5 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
+<!-- [CABECERA] Configura idioma, codificación, adaptación móvil, título de portada, 
+ Bootstrap 5 y estilos propios -->
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,6 +10,8 @@
   <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
+  <!-- [ENCABEZADO Y NAVEGACIÓN] Muestra el nombre de la plataforma y el menú 
+   principal sin el enlace superior de registro -->
   <header>
     <h1 id="main-title" class="title">Sabor & Arte</h1>
     <h2 class="title">GastroLab</h2>
@@ -23,9 +27,11 @@
   </header>
 
   <main class="container my-4">
-    <!-- SECCIÓN HERO PRINCIPAL -->
+    <!-- [SECCIÓN HERO PRINCIPAL] Presenta la propuesta de valor inicial, el primer 
+     llamado a registro y una receta destacada -->
     <section class="hero-gastronomico p-4 p-md-5 mb-5 border">
       <div class="row align-items-center g-4">
+        <!-- Columna izquierda: mensaje principal, descripción y botones de acción rápida -->
         <div class="col-lg-7">
           <span class="badge bg-warning text-dark mb-2">🍳 Tu Laboratorio Culinario Inteligente</span>
           <h1 class="fw-bold mb-3" style="font-family: 'Georgia', serif; color: #451a03;">
@@ -34,13 +40,14 @@
           <p class="text-secondary mb-4">
             Descubre preparaciones paso a paso, calcula el costo estimado en colones antes de comprar y comparte tus creaciones con la comunidad gastronómica.
           </p>
+          <!-- Primer botón de registro (arriba en el Hero) junto al acceso directo al catálogo -->
           <div class="d-flex flex-wrap gap-3">
             <a href="registro.html" class="btn_crear_receta text-decoration-none">✨ Registrarte Ahora</a>
             <a href="explorar_receta.html" class="btn btn-outline-warning text-dark fw-semibold rounded-pill px-4 py-2">Explorar Catálogo</a>
           </div>
         </div>
 
-        <!-- TARJETA DE RECETA DESTACADA -->
+        <!-- [TARJETA DE RECETA DESTACADA] Muestra un ejemplo visual con tiempo, costo en colones, calorías y enlace al catálogo -->
         <div class="col-lg-5">
           <div class="card p-4 shadow-sm">
             <div class="d-flex justify-content-between align-items-center mb-2">
@@ -60,7 +67,8 @@
       </div>
     </section>
 
-    <!-- PROPUESTA DE VALOR EN 3 PILARES -->
+    <!-- [PROPUESTA DE VALOR EN 3 PILARES] Resume los beneficios clave de la plataforma: 
+     presupuesto, calorías y tiempo -->
     <section class="mb-5">
       <h3 class="title mb-4">¿Por qué cocinar con GastroLab?</h3>
       <div class="row g-4 text-center">
@@ -88,23 +96,21 @@
       </div>
     </section>
 
-    <!-- LLAMADO A LA ACCIÓN INFERIOR -->
+    <!-- [LLAMADO A LA ACCIÓN INFERIOR] Segundo botón de registro al final de la 
+     portada tras revisar los beneficios -->
     <section class="card p-4 text-center" style="background-color: #f4efe6;">
       <h3 class="fw-bold mb-2" style="font-family: 'Georgia', serif;">¿Listo para compartir tu receta favorita?</h3>
       <p class="text-muted mb-3">Crea tu cuenta gratuita en menos de un minuto y empieza a construir tu recetario.</p>
       <div>
         <a href="registro.html" class="btn_explorar_receta text-decoration-none">Crear mi cuenta gratuita</a>
       </div>
-    </section>
-
+     </section>
   </main>
 
+  <!-- [PIE DE PÁGINA] Muestra derechos del proyecto y enlace de soporte de GastroLab -->
   <footer>
     <p>&copy; 2026 Plataforma Gastronómica GastroLab</p>
-    <p>Soporte: <a href="mailto:soporte@gastrolab.ac.cr">GastroLab</a></p>
-
-  </footer>
-
-</body>
-
-</html>
+     <p>Soporte: <a href="mailto:soporte@gastrolab.ac.cr">GastroLab</a></p>
+   </footer>
+ </body>
+ </html>

@@ -1,5 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
+<!-- [CABECERA] Configura idioma, codificación, vista móvil, título de la página, 
+ estilos propios y Bootstrap 5 -->
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,6 +10,8 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
+  <!-- [ENCABEZADO Y NAVEGACIÓN] Muestra la identidad de GastroLab y los enlaces hacia 
+   las secciones principales -->
   <header>
     <h1 id="main-title" class="title">Sabor & Arte</h1>
     <h2 class="title">GastroLab</h2>
@@ -25,13 +29,18 @@
   <main class="container my-4">
     <h1 class="title my-3">Explorar Catálogo de Recetas</h1>
 
+    <!-- [BARRA DE FILTROS] Permite buscar recetas por título o ingrediente y 
+     filtrar por categoría antes de consultar -->
     <section class="custom-fieldset p-4 mb-4">
       <form id="formFiltros" class="row g-3">
+        <!-- Campo de búsqueda libre para coincidir con título o ingredientes -->
         <div class="col-md-5">
           <label class="form-label" for="buscar">Buscar por Título o Ingrediente:</label>
           <input type="text" id="buscar" class="form-control" placeholder="Ej. Lasaña, Pollo, Chocolate...">
         </div>
 
+        <!-- Selector de categoría alineado con los identificadores numéricos 
+         (1 a 4) de recetas -->
         <div class="col-md-4">
           <label class="form-label" for="categoria-filtro">Categoría:</label>
           <select id="categoria-filtro" class="form-control">
@@ -43,29 +52,39 @@
           </select>
         </div>
 
+        <!-- Botón que ejecuta la consulta filtrada hacia Supabase -->
         <div class="col-md-3 d-flex align-items-end">
           <button type="button" id="btnFiltrar" class="btn_explorar_receta w-100">Filtrar Recetas</button>
         </div>
       </form>
     </section>
 
+    <!-- [CONTENEDOR DEL CATÁLOGO] Cuadrícula donde JavaScript renderiza 
+     las tarjetas de recetas obtenidas -->
     <section id="contenedorRecetas" class="row row-cols-1 row-cols-md-2 g-4"></section>
   </main>
 
+  <!-- [PIE DE PÁGINA] Muestra información de derechos del proyecto y contacto de soporte -->
   <footer>
     <p>&copy; 2026 GastroLab</p>
     <p>Soporte: <a href="mailto:soporte@gastrolab.ac.cr">GastroLab</a></p>
   </footer>
 
+  <!-- [LÓGICA DEL CATÁLOGO CON SUPABASE] Carga SweetAlert2, consulta recetas filtradas, 
+   renderiza tarjetas y gestiona acciones -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script type="module">
+    // Importa la instancia configurada del cliente de Supabase desde supabase.js
     import { supabase } from "./supabase.js";
 
+    // Referencias a los elementos del DOM para mostrar tarjetas y leer los controles de filtrado
     const contenedor = document.getElementById("contenedorRecetas");
     const txtBuscar = document.getElementById("buscar");
     const selCategoria = document.getElementById("categoria-filtro");
     const btnFiltrar = document.getElementById("btnFiltrar");
 
+    // Diccionario para traducir categoria_id a nombre legible y clase de insignia (badge) 
+    // en cada tarjeta
     const categoriasInfo = {
       1: { nombre: "Postres y Repostería", badge: "bg-danger text-white" },
       2: { nombre: "Comida Saludable", badge: "bg-success text-white" },
@@ -73,8 +92,12 @@
       4: { nombre: "Snacks", badge: "bg-info text-dark" }
     };
 
+    // Almacena en memoria las recetas devueltas por la última consulta para acceder 
+    // rápido al detalle o favoritas
     let recetasCargadas = [];
 
+    // [CONSULTA A SUPABASE] Construye la consulta sobre 'recetas' aplicando filtros de texto y 
+    // categoría si existen
     const consultarRecetas = async () => {
       const search = txtBuscar.value.trim();
       const categoriaId = selCategoria.value;
@@ -84,10 +107,12 @@
         .select("id, titulo, categoria_id, descripcion, tiempo_min, costo_estimado, calorias, ingredientes, instrucciones")
         .order("id", { ascending: false });
 
+      // Busca coincidencias parciales insensibles a mayúsculas/minúsculas en título o ingredientes
       if (search.length > 0) {
         query = query.or(`titulo.ilike.%${search}%,ingredientes.ilike.%${search}%`);
       }
 
+      // Filtra por categoría exacta si el usuario seleccionó una distinta de "Todas las Categorías"
       if (categoriaId) {
         query = query.eq("categoria_id", Number(categoriaId));
       }
@@ -104,6 +129,8 @@
       renderizarRecetas(recetasCargadas);
     };
 
+    // [RENDERIZADO DE TARJETAS] Genera las tarjetas del catálogo o un mensaje vacío 
+    // si no hay resultados
     const renderizarRecetas = (lista) => {
       contenedor.innerHTML = "";
 
@@ -142,7 +169,10 @@
       });
     };
 
+    // [EVENTOS DE TARJETA] Delegación de eventos para abrir el modal de detalle 
+    // o guardar la receta en favoritas
     contenedor.addEventListener("click", (e) => {
+      // Muestra ingredientes e instrucciones completas en una ventana modal de SweetAlert2
       const btnDetalle = e.target.closest(".btn-detalle");
       if (btnDetalle) {
         const receta = recetasCargadas.find((item) => Number(item.id) === Number(btnDetalle.dataset.id));
@@ -160,6 +190,8 @@
         });
       }
 
+      // Agrega la receta seleccionada a 'gastrolab_favoritas' en localStorage 
+      // evitando duplicados por id
       const btnFav = e.target.closest(".btn-favorita");
       if (btnFav) {
         const receta = recetasCargadas.find((item) => Number(item.id) === Number(btnFav.dataset.id));
@@ -175,6 +207,8 @@
       }
     });
 
+    // [FILTRADO Y CARGA INICIAL] Ejecuta la consulta al pulsar Filtrar y 
+    // carga todas las recetas al abrir la vista
     btnFiltrar.addEventListener("click", () => consultarRecetas());
     window.onload = () => consultarRecetas();
   </script>

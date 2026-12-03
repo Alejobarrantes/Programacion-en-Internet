@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+<!-- [CABECERA] Configura idioma, codificación, vista móvil, título de registro, estilos propios y Bootstrap 5 -->
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,6 +9,7 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
+  <!-- [ENCABEZADO Y NAVEGACIÓN] Muestra el nombre de GastroLab y el menú principal hacia las demás vistas -->
   <header>
     <h1 id="main-title" class="title">Sabor & Arte</h1>
     <h2 class="title">GastroLab</h2>
@@ -25,11 +27,12 @@
   <main class="container my-4">
     <h1 class="title my-3">Registro de Usuario</h1>
 
+    <!-- [FORMULARIO DE REGISTRO] Captura datos básicos, rol y campos condicionales para guardar en 'usuarios' -->
     <form id="formRegistro" class="guardar-form" novalidate>
       <fieldset class="custom-fieldset">
         <legend class="custom-legend">Información de la Cuenta</legend>
 
-        <!-- Fila 1: Nombre Completo y Correo -->
+        <!-- Fila 1: Nombre Completo y Correo electrónico del usuario -->
         <div class="form-row-2col">
           <div class="form-field">
             <label class="form-label" for="nombre">Nombre Completo: *</label>
@@ -42,7 +45,7 @@
           </div>
         </div>
 
-        <!-- Fila 2: Contraseña y Rol (Creador o Administrador) -->
+        <!-- Fila 2: Contraseña y selector de tipo de perfil (Creador de Recetas o Administrador) -->
         <div class="form-row-2col">
           <div class="form-field">
             <label class="form-label" for="password">Contraseña: *</label>
@@ -58,7 +61,7 @@
           </div>
         </div>
 
-        <!-- Bloque Condicional 1: Campos para Creador -->
+        <!-- [BLOQUE CONDICIONAL 1: CREADOR] Campos visibles cuando el rol es Creador: especialidad y presupuesto semanal -->
         <div id="camposCreador" class="form-row-2col">
           <div class="form-field">
             <label class="form-label" for="especialidad">Especialidad / Preferencia Alimentaria: *</label>
@@ -77,13 +80,13 @@
           </div>
         </div>
 
-        <!-- Bloque Condicional 2: Clave de autorización para Administrador -->
+        <!-- [BLOQUE CONDICIONAL 2: ADMINISTRADOR] Campo oculto por defecto que pide clave institucional si elige Administrador -->
         <div id="camposAdmin" class="form-field d-none" style="margin-bottom: 15px;">
           <label class="form-label" for="codigo_admin">Código de Autorización de Administrador: *</label>
           <input class="form-control" type="password" id="codigo_admin" name="codigo_admin" placeholder="Ingrese clave institucional (Ej. ADMIN-2026)">
         </div>
 
-        <!-- Botones de acción: registro en Supabase o acceso directo como Visitante -->
+        <!-- [BOTONES DE ACCIÓN] Envía el formulario para registrar en Supabase o permite entrar directo como Visitante -->
         <div class="form-button-container" style="gap: 12px; flex-wrap: wrap;">
           <button class="btn_crear_receta" type="submit">Completar Registro</button>
           <button id="btnVisitante" class="btn btn-outline-secondary rounded-pill px-4 py-2 fw-semibold" type="button">
@@ -94,22 +97,26 @@
     </form>
   </main>
 
+  <!-- [PIE DE PÁGINA] Muestra derechos del proyecto y enlace de soporte de GastroLab -->
   <footer>
     <p>&copy; 2026 Plataforma Gastronómica GastroLab</p>
     <p>Soporte: <a href="mailto:soporte@gastrolab.ac.cr">GastroLab</a></p>
   </footer>
 
+  <!-- [LÓGICA DE REGISTRO Y MODO VISITANTE] Gestiona campos por rol, acceso visitante e inserción en Supabase -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script type="module">
+    // Importa la instancia configurada de Supabase desde supabase.js
     import { supabase } from "./supabase.js";
 
+    // Referencias a los controles del formulario y botones de acción
     const selRol = document.getElementById("rol");
     const camposCreador = document.getElementById("camposCreador");
     const camposAdmin = document.getElementById("camposAdmin");
     const formRegistro = document.getElementById("formRegistro");
     const btnVisitante = document.getElementById("btnVisitante");
 
-    // Alternar campos visibles según el rol elegido
+    // [CAMBIO DINÁMICO POR ROL] Muestra campos de Creador u oculta/muestra el código de Administrador según la selección
     selRol.addEventListener("change", () => {
       if (selRol.value === "Administrador") {
         camposCreador.classList.add("d-none");
@@ -120,7 +127,7 @@
       }
     });
 
-    // Acceso como Visitante sin necesidad de registrar cuenta en BD
+    // [ACCESO COMO VISITANTE] Guarda un perfil temporal en localStorage y redirige al catálogo sin insertar en BD
     btnVisitante.addEventListener("click", async () => {
       localStorage.setItem("gastrolab_usuario", JSON.stringify({
         nombre: "Visitante",
@@ -137,10 +144,11 @@
       window.location.href = "explorar_receta.html";
     });
 
-    // Validación e inserción en Supabase para Creador o Administrador
+    // [VALIDACIÓN E INSERCIÓN EN SUPABASE] Verifica datos obligatorios, valida rol/código y guarda en 'usuarios'
     formRegistro.addEventListener("submit", async (e) => {
       e.preventDefault();
 
+      // Lee y limpia los valores ingresados en el formulario
       const nombre = document.getElementById("nombre").value.trim();
       const correo = document.getElementById("correo").value.trim();
       const contrasena = document.getElementById("password").value.trim();
@@ -149,26 +157,31 @@
       const presupuesto = document.getElementById("presupuesto").value;
       const codigoAdmin = document.getElementById("codigo_admin").value.trim();
 
+      // Valida campos básicos obligatorios
       if (!nombre || !correo || !contrasena) {
         Swal.fire("Campos obligatorios", "Por favor complete nombre, correo y contraseña.", "warning");
         return;
       }
 
+      // Valida longitud mínima de la contraseña
       if (contrasena.length < 6) {
         Swal.fire("Contraseña corta", "La contraseña debe tener al menos 6 caracteres.", "warning");
         return;
       }
 
+      // Exige preferencia alimentaria cuando el perfil seleccionado es Creador
       if (rol === "Creador" && !especialidad) {
         Swal.fire("Preferencia requerida", "Seleccione una especialidad o preferencia alimentaria.", "warning");
         return;
       }
 
+      // Verifica el código institucional si el usuario intenta registrarse como Administrador
       if (rol === "Administrador" && codigoAdmin !== "ADMIN-2026") {
         Swal.fire("Código inválido", "El código de autorización de Administrador es incorrecto.", "error");
         return;
       }
 
+      // Prepara el objeto alineado con las columnas de la tabla 'usuarios' en Supabase
       const nuevoUsuario = {
         nombre,
         correo,
@@ -178,6 +191,7 @@
         presupuesto_semanal: rol === "Creador" && presupuesto ? Number(presupuesto) : null
       };
 
+      // Inserta el nuevo usuario en Supabase
       const { error } = await supabase.from("usuarios").insert([nuevoUsuario]);
 
       if (error) {
@@ -186,6 +200,7 @@
         return;
       }
 
+      // Guarda datos básicos del usuario en localStorage (usado por ejemplo como autor en Comunidad)
       localStorage.setItem("gastrolab_usuario", JSON.stringify({ nombre, correo, rol }));
 
       await Swal.fire({

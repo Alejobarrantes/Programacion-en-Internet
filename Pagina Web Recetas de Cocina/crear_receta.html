@@ -1,5 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
+<!-- [CABECERA] Configura idioma, codificación, adaptación a móviles, título de la vista 
+ y hoja de estilos -->
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,6 +9,8 @@
   <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
+  <!-- [ENCABEZADO Y NAVEGACIÓN] Muestra la identidad de GastroLab y el menú 
+   principal hacia las demás vistas -->
   <header>
     <h1 id="main-title" class="title">Sabor & Arte</h1>
     <h2 class="title">GastroLab</h2>
@@ -24,10 +28,14 @@
   <main>
     <h1 class="title" style="margin-top: 15px;">Crear Nueva Receta</h1>
 
+    <!-- [FORMULARIO DE CREACIÓN] Captura todos los datos de la receta para enviarla y 
+     guardarla en Supabase -->
     <form id="formCrearReceta" class="guardar-form" novalidate>
       <fieldset class="custom-fieldset">
         <legend class="custom-legend">Detalles de la Preparacion</legend>
 
+        <!-- Fila 1: Título de la receta y selección de categoría (valores 1 a 4 alineados 
+         con el catálogo) -->
         <div class="form-row-2col">
           <div class="form-field">
             <label class="form-label" for="titulo">Título de la Receta:</label>
@@ -46,6 +54,8 @@
           </div>
         </div>
 
+        <!-- Fila 2: Métricas clave de la receta (tiempo en minutos, costo estimado en 
+         colones y calorías) -->
         <div class="form-row-2col">
           <div class="form-field">
             <label class="form-label" for="tiempo">Tiempo (minutos):</label>
@@ -63,16 +73,19 @@
           </div>
         </div>
 
+        <!-- Campo de ingredientes con cantidades y unidades -->
         <div class="form-field" style="margin-bottom: 15px;">
           <label class="form-label" for="ingredientes">Ingredientes (Cantidad y Unidad):</label>
           <input class="form-control" type="text" id="ingredientes" name="ingredientes" required placeholder="Ej. 500g Carne molida, 200g Queso Mozzarella">
         </div>
 
+        <!-- Campo de pasos o instrucciones de preparación -->
         <div class="form-field">
           <label class="form-label" for="instrucciones">Instrucciones de Preparación:</label>
           <input class="form-control" type="text" id="instrucciones" name="instrucciones" required placeholder="Paso 1: Sofreír la carne. Paso 2: Armar capas...">
         </div>
 
+        <!-- Botón de envío para publicar la receta -->
         <div class="form-button-container">
           <button class="btn_crear_receta" type="submit">Guardar tu receta y Publicar</button>
         </div>
@@ -80,20 +93,28 @@
     </form>
   </main>
 
+  <!-- [PIE DE PÁGINA] Muestra derechos del proyecto y enlace de soporte -->
   <footer>
     <p>&copy; 2026 GastroLab</p>
     <p>Soporte: <a href="mailto:soporte@gastrolab.ac.cr">GastroLab</a></p>
   </footer>
 
+  <!-- [LÓGICA DE GUARDADO EN SUPABASE] Carga SweetAlert2, importa el cliente de 
+   Supabase y valida/inserta la receta -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script type="module">
+    // Importa la instancia configurada de Supabase desde supabase.js
     import { supabase } from "./supabase.js";
 
+    // Referencia al formulario de creación de receta
     const formCrearReceta = document.getElementById("formCrearReceta");
 
+    // Intercepta el envío del formulario para validar campos e insertar en la tabla 'recetas'
     formCrearReceta.addEventListener("submit", async (e) => {
       e.preventDefault();
 
+      // Construye el objeto con los tipos de dato esperados por la tabla 'recetas' 
+      // en PostgreSQL/Supabase
       const receta = {
         titulo: document.getElementById("titulo").value.trim(),
         categoria_id: Number(document.getElementById("categoria").value),
@@ -105,6 +126,7 @@
         descripcion: "Preparación registrada en GastroLab."
       };
 
+      // Verifica que ningún campo obligatorio quede vacío o sin seleccionar
       if (
         !receta.titulo ||
         !receta.categoria_id ||
@@ -118,19 +140,23 @@
         return;
       }
 
+      // Valida que los valores numéricos de tiempo, costo y calorías sean positivos
       if (receta.tiempo_min <= 0 || receta.costo_estimado <= 0 || receta.calorias <= 0) {
         Swal.fire("Valores inválidos", "Tiempo, costo y calorías deben ser mayores a cero.", "warning");
         return;
       }
 
+      // Inserta la nueva receta en la base de datos de Supabase
       const { error } = await supabase.from("recetas").insert([receta]);
 
+      // Si ocurre un error en la base de datos o red, muestra alerta y detiene el flujo
       if (error) {
         console.error(error);
         Swal.fire("Error al guardar receta", error.message, "error");
         return;
       }
 
+      // Confirma la creación con SweetAlert2 y redirige al catálogo para ver la receta publicada
       await Swal.fire({
         title: "¡Receta guardada exitosamente!",
         text: `"${receta.titulo}" ya está disponible en el catálogo.`,

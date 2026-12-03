@@ -1,5 +1,8 @@
  <!DOCTYPE html>
  <html lang="es">
+
+  <!-- [CABECERA] Configura idioma, codificación, vista adaptable en móviles, título, 
+   estilos propios y Bootstrap 5 -->
  <head>
    <meta charset="UTF-8">
    <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,6 +13,8 @@
    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
    </head>
    <body>
+    <!-- [ENCABEZADO Y NAVEGACIÓN] Muestra la marca GastroLab y los enlaces principales de 
+     navegación entre páginas -->
    <header>
      <h1 id="main-title" class="title">Sabor & Arte</h1>
      <h2 class="title">GastroLab</h2>
@@ -26,7 +31,8 @@
 
    <main class="container my-4">
     <h1 class="title my-3">Comunidad & Recomendaciones</h1>
-
+    <!-- [FORMULARIO DE COMENTARIOS] Permite elegir una receta, 
+     asignar calificación de 1 a 5 estrellas y escribir una reseña -->
      <section class="custom-fieldset p-4 mb-4">
       <legend class="custom-legend">Déjanos tu opinión sobre alguna receta</legend>
 
@@ -37,7 +43,7 @@
              <option value="">Seleccione una receta...</option>
            </select>
         </div>
-        
+        <!-- Selector de puntuación en estrellas para valorar la receta -->
          <div class="form-field mb-3">
            <label class="form-label" for="calificacion">Calificación (Estrellas):</label>
            <select class="form-control" id="calificacion" name="calificacion" required>
@@ -49,13 +55,13 @@
            </select>
         </div>
 
-
+        <!-- Área de texto para consejos, variaciones o comentarios del usuario -->
          <div class="form-field mb-3">
            <label class="form-label" for="contenido">Tu Recomendación o Comentario:</label>
            <textarea class="form-control" id="contenido" name="contenido" rows="3" required placeholder="Comparte algún consejo de preparación o cambio de ingrediente..."></textarea>
         </div>
 
-
+        <!-- Botón que dispara el envío del formulario para guardar el comentario en Supabase -->
         <div class="form-button-container">
           <button type="submit" class="btn_crear_receta">Publicar Comentario</button>
         </div>
@@ -64,26 +70,31 @@
 
     </section>
 
-
+      <!-- [LISTADO DE VALORACIONES] Contenedor donde JavaScript renderiza las tarjetas 
+       de comentarios guardados -->
      <section class="custom-fieldset p-4">
       <h3 style="font-family: 'Georgia', serif; color: #d97706;" class="mb-3">Últimas Valoraciones</h3>
       <div id="contenedorComentarios"></div>
      </section>
   </main>
-
+  <!-- [PIE DE PÁGINA] Muestra el copyright del proyecto y el correo de soporte -->
    <footer>
      <p>&copy; 2026 Plataforma Gastronómica GastroLab</p>
      <p>Soporte: <a href="mailto:soporte@gastrolab.ac.cr">GastroLab</a></p>
   </footer>
-
+ <!-- [LIBRERÍAS Y LÓGICA CON SUPABASE] Carga SweetAlert2 para alertas y ejecuta 
+  la lógica en modo módulo ES -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script type="module">
+    // Importa el cliente ya configurado de Supabase desde supabase.js
     import { supabase } from "./supabase.js";
-
+   // Referencias a los elementos clave del DOM para poblar opciones, 
+   // mostrar tarjetas y capturar el formulario
     const selectReceta = document.getElementById("receta_fk");
     const contenedorComentarios = document.getElementById("contenedorComentarios");
     const formComentario = document.getElementById("formComentario");
-
+    // [CARGA DEL SELECTOR] 
+    // Consulta id y título de 'recetas' en Supabase y crea las opciones del <select>
     const cargarRecetasSelect = async () => {
       const { data, error } = await supabase.from("recetas").select("id, titulo").order("titulo", { ascending: true });
       if (error || !data) return;
@@ -96,7 +107,8 @@
         selectReceta.appendChild(option);
       });
     };
-
+   // [CONSULTA Y RENDERIZADO DE COMENTARIOS] 
+   // Lee 'comentarios' junto con el título de la receta y dibuja cada tarjeta
     const consultarComentarios = async () => {
       const { data, error } = await supabase
         .from("comentarios")
@@ -128,10 +140,12 @@
         contenedorComentarios.appendChild(card);
       });
     };
-
+    // [ENVÍO DEL FORMULARIO] Valida los datos, inserta 
+    // el nuevo comentario en Supabase y actualiza la lista en pantalla
     formComentario.addEventListener("submit", async (e) => {
       e.preventDefault();
-
+    // Recupera el nombre del usuario desde localStorage si existe; 
+    // de lo contrario usa un nombre por defecto
       const usuarioActivo = JSON.parse(localStorage.getItem("gastrolab_usuario"));
       const comentario = {
         receta_id: Number(selectReceta.value),
@@ -157,7 +171,8 @@
       document.getElementById("contenido").value = "";
       consultarComentarios();
     });
-
+   // [INICIALIZACIÓN] Carga las recetas en el desplegable y muestra los 
+   // comentarios al abrir la página
     window.onload = async () => {
       await cargarRecetasSelect();
       await consultarComentarios();

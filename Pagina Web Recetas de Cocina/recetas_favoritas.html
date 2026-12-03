@@ -1,5 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
+<!-- [CABECERA] Configura idioma, codificación, vista móvil, título de la página, 
+ estilos propios y Bootstrap 5 -->
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,6 +10,8 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
+  <!-- [ENCABEZADO Y NAVEGACIÓN] Muestra la identidad de GastroLab y los
+   enlaces hacia las demás secciones -->
   <header>
     <h1 id="main-title" class="title">Sabor & Arte</h1>
     <h2 class="title">GastroLab</h2>
@@ -23,23 +27,31 @@
   </header>
 
   <main class="container my-4">
+    <!-- [TÍTULO Y CONTENEDOR DE FAVORITAS] Encabezado descriptivo y 
+     cuadrícula donde se dibujan las recetas guardadas -->
     <h1 class="title my-3">Mis Recetas Favoritas</h1>
     <p class="text-center text-muted mb-4">Aquí se muestran las recetas que guardaste con ❤️ desde el catálogo.</p>
 
     <section id="contenedorFavoritas" class="row row-cols-1 row-cols-md-2 g-4"></section>
   </main>
 
+  <!-- [PIE DE PÁGINA] Muestra derechos del proyecto y enlace de soporte de GastroLab -->
   <footer>
     <p>&copy; 2026 GastroLab</p>
     <p>Soporte: <a href="mailto:soporte@gastrolab.ac.cr">GastroLab</a></p>
   </footer>
 
+  <!-- [LÓGICA DE FAVORITAS] Carga SweetAlert2, consulta recetas en Supabase y 
+   sincroniza con localStorage -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script type="module">
+    // Importa el cliente de Supabase configurado en supabase.js
     import { supabase } from "./supabase.js";
 
+    // Contenedor donde se renderizan las tarjetas de recetas favoritas
     const contenedor = document.getElementById("contenedorFavoritas");
 
+    // Diccionario para mostrar el nombre y estilo de insignia de cada categoría
     const categoriasInfo = {
       1: { nombre: "Postres y Repostería", badge: "bg-danger text-white" },
       2: { nombre: "Comida Saludable", badge: "bg-success text-white" },
@@ -47,12 +59,15 @@
       4: { nombre: "Snacks", badge: "bg-info text-dark" }
     };
 
+    // [CARGA Y RENDERIZADO] Lee los IDs guardados en localStorage, consulta datos 
+    // frescos en Supabase y dibuja las tarjetas
     const cargarFavoritas = async () => {
       const guardadasLocal = JSON.parse(localStorage.getItem("gastrolab_favoritas")) || [];
       const idsFavoritos = guardadasLocal.map((r) => Number(r.id));
 
       contenedor.innerHTML = "";
 
+      // Si no hay recetas favoritas guardadas, muestra un aviso con enlace directo al catálogo
       if (!idsFavoritos.length) {
         contenedor.innerHTML = `
           <div class="col-12">
@@ -65,12 +80,15 @@
         return;
       }
 
-      // Consulta en Supabase las recetas cuyos IDs están en favoritas
+      // Consulta en Supabase las recetas cuyos IDs están en favoritas 
+      // para obtener información actualizada
       const { data, error } = await supabase
         .from("recetas")
         .select("id, titulo, categoria_id, descripcion, tiempo_min, costo_estimado, calorias, ingredientes, instrucciones")
         .in("id", idsFavoritos);
 
+      // Usa los datos de Supabase si están disponibles; si no, respalda con lo 
+      // guardado en localStorage
       const lista = (!error && data && data.length) ? data : guardadasLocal;
 
       lista.forEach((r) => {
@@ -97,6 +115,8 @@
       });
     };
 
+    // [ELIMINAR DE FAVORITAS] Quita la receta seleccionada de localStorage, 
+    // notifica con SweetAlert2 y recarga la vista
     contenedor.addEventListener("click", async (e) => {
       const btn = e.target.closest(".btn-quitar");
       if (!btn) return;
@@ -110,7 +130,8 @@
       cargarFavoritas();
     });
 
+    // [INICIALIZACIÓN] Carga la lista de recetas favoritas al abrir la página
     window.onload = () => cargarFavoritas();
   </script>
-  </body>
+</body>
 </html>
