@@ -4,5 +4,5 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
-  base: '/Programacion-en-Internet/Lab07/dist/'
+  base: '/Programacion-en-Internet/Lab08/dist/'
 })

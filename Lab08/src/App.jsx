@@ -1,12 +1,5 @@
-import { useEffect, useState } from "react";
-import {
-  obtenerEstudiantes,
-  guardarEstudiante,
-  eliminarEstudiante,
-} from "./estudianteService";
-import BuscarEstudiante from "./components/estudiantes/BuscarEstudiante";
-import TablaEstudiante from "./components/estudiantes/TablaEstudiante";
-import FormEstudiante from "./components/estudiantes/FormEstudiante";
+import { BrowserRouter, Link, Routes, Route } from "react-router-dom";
+import { EstudiantesPage } from "./pages/EstudiantesPage";
 
 /*
   ============================================================
@@ -28,210 +21,29 @@ import FormEstudiante from "./components/estudiantes/FormEstudiante";
   - eliminar
 */
 
-const initialForm = {
-  id: "",
-  nombre: "",
-  apellido: "",
-  correo: "",
-  carrera: "",
-  Fecha_nacimiento: "",
-};
 
-function App() {
-  // Estado del formulario
-  const [form, setForm] = useState(initialForm);
 
-  // Estado de la lista de estudiantes
-  const [students, setStudents] = useState([]);
-
-  // Estado del texto de búsqueda
-  const [search, setSearch] = useState("");
-
-  // Estado para mostrar carga
-  const [loading, setLoading] = useState(false);
-
-  /*
-    ------------------------------------------------------------
-    Cargar estudiantes
-    ------------------------------------------------------------
-    Esta función consulta los datos usando el service
-    y actualiza el estado students.
-  */
-  const loadStudents = async (searchText = "") => {
-    try {
-      setLoading(true);
-      const data = await obtenerEstudiantes(searchText);
-      setStudents(data);
-    } catch (error) {
-      console.error(error);
-      alert(error.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  /*
-    ------------------------------------------------------------
-    useEffect
-    ------------------------------------------------------------
-    Se ejecuta una vez al cargar el componente.
-    Lo usamos para traer los estudiantes al inicio.
-  */
-  useEffect(() => {
-    loadStudents();
-  }, []);
-
-  /*
-    ------------------------------------------------------------
-    Manejar cambios del formulario
-    ------------------------------------------------------------
-    Esta función sirve para todos los inputs.
-    Toma el name del control y actualiza esa propiedad.
-  */
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-
-    setForm((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
-  /*
-    ------------------------------------------------------------
-    Guardar estudiante
-    ------------------------------------------------------------
-    Si el formulario tiene id, actualiza.
-    Si no tiene id, crea un nuevo registro.
-
-    La decisión la toma saveStudent() en el service.
-  */
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    try {
-      if (
-        !form.nombre.trim() ||
-        !form.apellido.trim() ||
-        !form.correo.trim() ||
-        !form.carrera.trim()
-      ) {
-        alert("Debe completar nombre, apellido, correo y carrera");
-        return;
-      }
-
-      await guardarEstudiante(form);
-      setForm(initialForm);
-      await loadStudents(search);
-    } catch (error) {
-      console.error(error);
-      alert(error.message);
-    }
-  };
-
-  /*
-    ------------------------------------------------------------
-    Editar estudiante
-    ------------------------------------------------------------
-    Carga los datos de la fila seleccionada en el formulario.
-  */
-  const handleEdit = (student) => {
-    setForm({
-      id: student.id || "",
-      nombre: student.nombre || "",
-      apellido: student.apellido || "",
-      correo: student.correo || "",
-      carrera: student.carrera || "",
-      Fecha_nacimiento: student.Fecha_nacimiento || "",
-    });
-  };
-
-  /*
-    ------------------------------------------------------------
-    Eliminar estudiante
-    ------------------------------------------------------------
-    Elimina por id y vuelve a cargar la tabla.
-  */
-  const handleDelete = async (id) => {
-    const ok = confirm("¿Desea eliminar este estudiante?");
-    if (!ok) return;
-
-    try {
-      await eliminarEstudiante(id);
-      await loadStudents(search);
-    } catch (error) {
-      console.error(error);
-      alert(error.message);
-    }
-  };
-
-  /*
-    ------------------------------------------------------------
-    Limpiar formulario
-    ------------------------------------------------------------
-    Restablece el formulario a su estado inicial.
-  */
-  const handleCancel = () => {
-    setForm(initialForm);
-  };
-
-  /*
-    ------------------------------------------------------------
-    Buscar estudiantes
-    ------------------------------------------------------------
-    Ejecuta la consulta usando el texto actual de búsqueda.
-  */
-  const handleSearch = async () => {
-    await loadStudents(search);
-  };
-
-  /*
-    ------------------------------------------------------------
-    Limpiar búsqueda
-    ------------------------------------------------------------
-    Borra el texto y recarga todos los registros.
-  */
-  const handleClearSearch = async () => {
-    setSearch("");
-    await loadStudents("");
-  };
+function App(){
 
   return (
-    <div style={{ maxWidth: "1100px", margin: "0 auto", padding: "20px" }}>
-      <h1>Laboratorio 8 - React LMS</h1>
-      <p>Introducción a React con separación de responsabilidades.</p>
-
-      <FormEstudiante
-        form={form}
-        setForm={setForm}        
-        handleSubmit={handleSubmit}
-        handleCancel={handleCancel}
-      /> 
-
-      <BuscarEstudiante
-        search={search}
-        setSearch={setSearch}
-        students={students}
-        loading={loading}
-        handleSearch={handleSearch}
-
-        handleClearSearch={handleClearSearch}
-
-        handleEdit={handleEdit}
-        handleDelete={handleDelete}
-      />
-
-      {loading ? 
-        <p>Cargando estudiantes...</p> :
-        <TablaEstudiante
-          students={students}
-          handleEdit={handleEdit}
-          handleSubmit={handleSubmit}
-          handleDelete={handleDelete}
-        />
-      }
+    <BrowserRouter>
+      <div style={{ maxWidth: "1100px", margin: "0 auto", padding: "20px" }}>
+        <h1>Laboratorio 8 - React LMS</h1>
+        <p>Introducción a React con separación de responsabilidades.</p>
+     <nav>
+      <Link to="/">Inicio</Link>
+      <Link to="/cursos">Cursos</Link>
+      <Link to="/estudiantes">Estudiantes</Link>
+     </nav>
+     <Routes>
+      <Route path="/" element={<h2>Inicio</h2>} />
+      <Route path="/cursos" element={<h2>Cursos</h2>} />
+      <Route path="/estudiantes" element={<EstudiantesPage />} />
+     </Routes>
+      
     </div>
+    </BrowserRouter>
   );
-}
 
+}
 export default App;
