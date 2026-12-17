@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<!-- [CABECERA] Configura idioma, codificación, vista móvil, título de la página, 
+ estilos propios y Bootstrap 5 -->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mis Recetas Favoritas - GastroLab</title>
+  <link rel="stylesheet" href="estilos.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+  <!-- [ENCABEZADO Y NAVEGACIÓN] Muestra la identidad de GastroLab y los
+   enlaces hacia las demás secciones -->
+  <header>
+    <h1 id="main-title" class="title">Sabor & Arte</h1>
+    <h2 class="title">GastroLab</h2>
+    <nav class="nav-menu">
+      <ul class="nav-list">
+        <li class="menu-item"><a href="index.html">Inicio</a></li>
+        <li class="menu-item"><a href="explorar_receta.html">Explorar Recetas</a></li>
+        <li class="menu-item" hidden><a href="crear_receta.html">Crear Receta</a></li>
+        <li class="menu-item" hidden><a href="recetas_favoritas.html">Mis Favoritas</a></li>
+        <li class="menu-item"><a href="comunidad.html">Comunidad</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container my-4" data-protegido hidden>
+    <!-- [TÍTULO Y CONTENEDOR DE FAVORITAS] Encabezado descriptivo y 
+     cuadrícula donde se dibujan las recetas guardadas -->
+    <h1 class="title my-3">Mis Recetas Favoritas</h1>
+    <p class="text-center text-muted mb-4">Aquí se muestran las recetas que guardaste con ❤️ desde el catálogo.</p>
+
+    <section id="contenedorFavoritas" class="row row-cols-1 row-cols-md-2 g-4"></section>
+  </main>
+
+  <!-- [PIE DE PÁGINA] Muestra derechos del proyecto y enlace de soporte de GastroLab -->
+  <footer>
+    <p>&copy; 2026 GastroLab</p>
+    <p>Soporte: <a href="mailto:soporte@gastrolab.ac.cr">GastroLab</a></p>
+  </footer>
+
+  <!-- [LÓGICA DE FAVORITAS] Carga SweetAlert2, consulta recetas en Supabase y 
+   sincroniza con localStorage -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script type="module">
+    // Importa el cliente de Supabase configurado en supabase.js
+    import { supabase } from "./supabase.js";
+    import { iniciarPagina, ROLES, leerFavoritas, guardarFavoritas, escapar, codigoReceta } from "./seguridad.js";
+    const perfil = await iniciarPagina(ROLES);
+
+    // Contenedor donde se renderizan las tarjetas de recetas favoritas
+    const contenedor = document.getElementById("contenedorFavoritas");
+
+    // Diccionario para mostrar el nombre y estilo de insignia de cada categoría
+    const categoriasInfo = {
+      1: { nombre: "Postres y Repostería", badge: "bg-danger text-white" },
+      2: { nombre: "Comida Saludable", badge: "bg-success text-white" },
+      3: { nombre: "Plato Principal", badge: "bg-warning text-dark" },
+      4: { nombre: "Snacks", badge: "bg-info text-dark" }
+    };
+
+    // [CARGA Y RENDERIZADO] Lee los IDs guardados en localStorage, consulta datos 
+    // frescos en Supabase y dibuja las tarjetas
+    const cargarFavoritas = async () => {
+      const idsFavoritos = leerFavoritas(perfil);
+
+      contenedor.innerHTML = "";
+
+      // Si no hay recetas favoritas guardadas, muestra un aviso con enlace directo al catálogo
+      if (!idsFavoritos.length) {
+        contenedor.innerHTML = `
+          <div class="col-12">
+            <div class="card p-4 text-center">
+              <h5 class="fw-bold">Aún no tienes recetas en Mis Favoritas</h5>
+              <p class="text-muted mb-3">Ve a Explorar Recetas y presiona "❤️ Guardar en Favoritas" en el platillo que desees.</p>
+              <div><a href="explorar_receta.html" class="btn_explorar_receta text-decoration-none">Ir a Explorar Recetas</a></div>
+            </div>
+          </div>`;
+        return;
+      }
+
+      // Consulta en Supabase las recetas cuyos IDs están en favoritas 
+      // para obtener información actualizada
+      const { data, error } = await supabase
+        .from("recetas")
+        .select("id, titulo, categoria_id, descripcion, tiempo_min, costo_estimado, calorias, receta_identificadores(codigo)")
+        .in("id", idsFavoritos);
+
+      // Solo IDs se almacenan localmente; el catálogo es la fuente de datos.
+      if (error) return Swal.fire("No se pudieron cargar tus favoritas", error.message, "error");
+      const lista = data || [];
+      // Eliminar del listado local IDs de recetas que ya no existen.
+      guardarFavoritas(perfil, lista.map(r => Number(r.id)));
+      if (!lista.length) {
+        contenedor.textContent = "Ya no hay recetas disponibles en tus favoritas.";
+        return;
+      }
+
+      lista.forEach((r) => {
+        const cat = categoriasInfo[r.categoria_id] || { nombre: "General", badge: "bg-secondary text-white" };
+        const col = document.createElement("div");
+        col.className = "col";
+        col.innerHTML = `
+          <div class="card h-100 shadow-sm p-3">
+            <div class="card-body">
+              <span class="badge ${cat.badge} mb-2">${cat.nombre}</span>
+              <p class="text-muted small mb-1">Código: ${escapar(codigoReceta(r))}</p>
+              <h4 class="card-title fw-bold">${escapar(r.titulo)}</h4>
+              <p class="card-text text-muted">${escapar(r.descripcion)}</p>
+              <ul class="list-group list-group-flush mb-3">
+                <li class="list-group-item px-0">⏱️ <strong>Tiempo:</strong> ${r.tiempo_min} minutos</li>
+                <li class="list-group-item px-0">₡ <strong>Costo Estimado:</strong> ₡${Number(r.costo_estimado).toLocaleString("es-CR")}</li>
+                <li class="list-group-item px-0">🔥 <strong>Calorías:</strong> ${r.calorias} kcal</li>
+              </ul>
+              <button type="button" class="btn btn-outline-danger btn-sm btn-quitar" data-id="${r.id}">
+                🗑️ Quitar de Favoritas
+              </button>
+            </div>
+          </div>`;
+        contenedor.appendChild(col);
+      });
+    };
+
+    // [ELIMINAR DE FAVORITAS] Quita la receta seleccionada de localStorage, 
+    // notifica con SweetAlert2 y recarga la vista
+    contenedor.addEventListener("click", async (e) => {
+      const btn = e.target.closest(".btn-quitar");
+      if (!btn) return;
+
+      const idEliminar = Number(btn.dataset.id);
+      const actuales = leerFavoritas(perfil);
+      guardarFavoritas(perfil, actuales.filter(id => id !== idEliminar));
+
+      await Swal.fire("Eliminada", "La receta se quitó de Mis Favoritas.", "info");
+      cargarFavoritas();
+    });
+
+    // [INICIALIZACIÓN] Carga la lista de recetas favoritas al abrir la página
+    if (perfil) await cargarFavoritas();
+  </script>
+</body>
+</html>

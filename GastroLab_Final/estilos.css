@@ -1,0 +1,301 @@
+/* ==========================================================================
+   1. ESTILOS BASE Y PALETA DE COLORES GLOBAL
+   Define el fondo crema cálido, color base de texto, tipografía principal
+   y elimina márgenes/rellenos por defecto del navegador en toda la página.
+   ========================================================================== */
+body {
+  background-color: #fdfbf7;
+  color: #2d3748;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+/* ==========================================================================
+   2. ESTRUCTURA GENERAL (HEADER, FOOTER Y MAIN)
+   Da estilo al encabezado superior y al pie de página con tonos arena/crema,
+   alineación centrada y bordes divisorios suaves.
+   ========================================================================== */
+header,
+footer {
+  background-color: #f4efe6;
+  color: #333333;
+  text-align: center;
+  padding: 14px;
+}
+
+/* Ajusta el espaciado y agrega una línea inferior en el encabezado */
+header {
+  padding: 14px 20px 18px 20px;
+  border-bottom: 2px solid #e2d9cc;
+}
+
+/* Separa el pie de página del contenido principal y añade borde superior */
+footer {
+  margin-top: 40px;
+  border-top: 2px solid #e2d9cc;
+}
+
+/* ==========================================================================
+   3. TIPOGRAFÍA Y JERARQUÍA DE TÍTULOS
+   Establece la jerarquía visual de los encabezados: título general,
+   nombre principal ("Sabor & Arte") y subtítulo ("GastroLab").
+   ========================================================================== */
+.title {
+  text-align: center;
+  color: #2c2c2c;
+  font-family: 'Georgia', 'Playfair Display', serif;
+  margin: 0;
+}
+
+/* Estilo destacado para el título principal de la marca */
+#main-title {
+  font-family: 'Playfair Display', 'Georgia', 'Times New Roman', serif;
+  font-size: 2.1em;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  color: #b45309;
+  margin-top: 0.1em;
+  margin-bottom: 0.15em;
+}
+
+/* Estilo en mayúsculas y espaciado amplio para el subtítulo de la marca */
+h2.title {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-size: 0.75em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 4px;
+  color: #78350f;
+  margin-bottom: 12px;
+  opacity: 0.85;
+}
+
+/* ==========================================================================
+   4. NAVEGACIÓN Y MENÚ EN FORMA DE PÍLDORA
+   Organiza los enlaces del menú en fila flexible y los estiliza como botones
+   redondeados tipo píldora con efecto de elevación al pasar el cursor.
+   ========================================================================== */
+.nav-menu {
+  padding-top: 8px;
+}
+
+/* Centra los elementos del menú y permite que bajen de línea si falta espacio */
+.nav-list {
+  list-style-type: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Cada opción del menú en tono ámbar/naranja con bordes redondeados y sombra */
+.menu-item {
+  margin: 4px;
+  background-color: #d97706;
+  border-radius: 50px;
+  box-shadow: 0 4px 10px rgba(217, 119, 6, 0.25);
+  transition: all 0.3s ease;
+  overflow: hidden;
+}
+
+/* Área clicable del enlace dentro de cada píldora */
+.menu-item a {
+  display: inline-block;
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 8px 18px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Estado hover o activo: oscurece el tono y desplaza ligeramente hacia arriba */
+.menu-item:hover,
+.menu-item.active {
+  background-color: #92400e;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(180, 83, 9, 0.4);
+}
+
+/* ==========================================================================
+   5. LANDING PAGE (HERO Y BENEFICIOS)
+   Da estilo al bloque principal de portada con degradado cálido, insignia
+   destacada y tamaño para íconos de beneficios.
+   ========================================================================== */
+.hero-gastronomico {
+  background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+  border: 1px solid #fed7aa;
+  border-radius: 18px;
+  padding: 42px 28px;
+  box-shadow: 0 10px 25px rgba(180, 83, 9, 0.08);
+}
+
+/* Etiqueta pequeña tipo píldora sobre el título del hero */
+.hero-badge {
+  display: inline-block;
+  background-color: #fef3c7;
+  color: #92400e;
+  border: 1px solid #f59e0b;
+  font-weight: 700;
+  font-size: 0.8rem;
+  padding: 5px 14px;
+  border-radius: 50px;
+  margin-bottom: 14px;
+}
+
+/* Tamaño de íconos en las tarjetas de beneficios */
+.feature-icon {
+  font-size: 2rem;
+  margin-bottom: 10px;
+}
+
+/* ==========================================================================
+   6. FORMULARIOS, BOTONES, TARJETAS Y DISEÑO RESPONSIVO
+   Controla el ancho y distribución de formularios, campos de entrada,
+   botones principales/secundarios, contenedores de tarjetas y adaptación móvil.
+   ========================================================================== */
+
+/* Centra el formulario y limita su ancho máximo en pantallas grandes */
+.guardar-form {
+  max-width: 800px;
+  margin: 20px auto;
+}
+
+/* Acomoda etiqueta e input en columna dentro de cada campo */
+.form-field {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #05090f;
+  margin-bottom: 6px;
+}
+
+/* Estilo base para inputs, selects y textareas */
+.form-control {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1.5px solid #acb1b8;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  background-color: #f9fafb;
+  outline: none;
+  box-sizing: border-box;
+  transition: all 0.2s ease-in-out;
+}
+
+/* Resalta el campo cuando tiene el foco del usuario */
+.form-control:focus {
+  background-color: #ffffff;
+  border-color: #d97706;
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.15);
+}
+
+/* Distribuye campos en dos columnas en pantallas amplias */
+.form-row-2col {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.form-row-2col .form-field {
+  flex: 1;
+}
+
+/* Centra los botones de acción al final de los formularios */
+.form-button-container {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 24px;
+}
+
+/* Botones principales con degradado terracota/ámbar y animación hover */
+.btn_crear_receta,
+.submit-button,
+.btn_explorar_receta {
+  background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+  color: #ffffff;
+  padding: 12px 26px;
+  border: none;
+  border-radius: 25px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(217, 119, 6, 0.25);
+  transition: all 0.3s ease;
+}
+
+.btn_crear_receta:hover,
+.submit-button:hover,
+.btn_explorar_receta:hover {
+  background: linear-gradient(135deg, #b45309 0%, #92400e 100%);
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(217, 119, 6, 0.35);
+}
+
+/* Botón secundario con borde en tono terracota y fondo blanco */
+.btn-outline-terracota {
+  background: #ffffff;
+  color: #b45309;
+  border: 2px solid #d97706;
+  padding: 10px 24px;
+  border-radius: 25px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  display: inline-block;
+  transition: all 0.2s ease;
+}
+
+.btn-outline-terracota:hover {
+  background: #fff7ed;
+  color: #92400e;
+}
+
+/* Estilo base para tarjetas y bloques contenedor de formularios/secciones */
+.card,
+.custom-fieldset {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+/* Ajustes específicos para contenedores tipo fieldset */
+.custom-fieldset {
+  border: 1px solid #babfc6;
+  padding: 20px 28px;
+  max-width: 850px;
+  margin: 0 auto;
+}
+
+.custom-legend {
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: #0c0c15;
+  padding: 6px 0;
+}
+
+/* En pantallas de 640px o menos, apila las filas de dos columnas en una sola */
+@media (max-width: 640px) {
+  .form-row-2col {
+    flex-direction: column;
+    gap: 16px;
+  }
+}
+/* Permisos: evitar que estilos de Bootstrap o del menú muestren contenido no autorizado. */
+[hidden] { display: none !important; }
+#contenedorRecetas .d-flex { flex-wrap: wrap; gap: 8px; }

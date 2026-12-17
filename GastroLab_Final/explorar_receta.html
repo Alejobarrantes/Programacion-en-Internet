@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<!-- [CABECERA] Configura idioma, codificación, vista móvil, título de la página, 
+ estilos propios y Bootstrap 5 -->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explorar Recetas - GastroLab</title>
+  <link rel="stylesheet" href="estilos.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+  <!-- [ENCABEZADO Y NAVEGACIÓN] Muestra la identidad de GastroLab y los enlaces hacia 
+   las secciones principales -->
+  <header>
+    <h1 id="main-title" class="title">Sabor & Arte</h1>
+    <h2 class="title">GastroLab</h2>
+    <nav class="nav-menu">
+      <ul class="nav-list">
+        <li class="menu-item"><a href="index.html">Inicio</a></li>
+        <li class="menu-item"><a href="explorar_receta.html">Explorar Recetas</a></li>
+        <li class="menu-item" hidden><a href="crear_receta.html">Crear Receta</a></li>
+        <li class="menu-item" hidden><a href="recetas_favoritas.html">Mis Favoritas</a></li>
+        <li class="menu-item"><a href="comunidad.html">Comunidad</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container my-4">
+    <h1 class="title my-3">Explorar Catálogo de Recetas</h1>
+
+    <!-- [BARRA DE FILTROS] Permite buscar recetas por título o ingrediente y 
+     filtrar por categoría antes de consultar -->
+    <section class="custom-fieldset p-4 mb-4">
+      <form id="formFiltros" class="row g-3">
+        <!-- Campo de búsqueda libre para coincidir con título o ingredientes -->
+        <div class="col-md-5">
+          <label class="form-label" for="buscar">Buscar por Título o Ingrediente:</label>
+          <input type="text" id="buscar" class="form-control" placeholder="Ej. Lasaña, Pollo, Chocolate...">
+        </div>
+
+        <!-- Selector de categoría alineado con los identificadores numéricos 
+         (1 a 4) de recetas -->
+        <div class="col-md-4">
+          <label class="form-label" for="categoria-filtro">Categoría:</label>
+          <select id="categoria-filtro" class="form-control">
+            <option value="">Todas las Categorías</option>
+            <option value="1">Postres y Repostería</option>
+            <option value="2">Comida Saludable</option>
+            <option value="3">Plato Principal</option>
+            <option value="4">Snacks</option>
+          </select>
+        </div>
+
+        <!-- Botón que ejecuta la consulta filtrada hacia Supabase -->
+        <div class="col-md-3 d-flex align-items-end">
+          <button type="button" id="btnFiltrar" class="btn_explorar_receta w-100">Filtrar Recetas</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- [CONTENEDOR DEL CATÁLOGO] Cuadrícula donde JavaScript renderiza 
+     las tarjetas de recetas obtenidas -->
+    <section id="contenedorRecetas" class="row row-cols-1 row-cols-md-2 g-4"></section>
+  </main>
+
+  <!-- [PIE DE PÁGINA] Muestra información de derechos del proyecto y contacto de soporte -->
+  <footer>
+    <p>&copy; 2026 GastroLab</p>
+    <p>Soporte: <a href="mailto:soporte@gastrolab.ac.cr">GastroLab</a></p>
+  </footer>
+
+  <!-- [LÓGICA DEL CATÁLOGO CON SUPABASE] Carga SweetAlert2, consulta recetas filtradas, 
+   renderiza tarjetas y gestiona acciones -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script type="module">
+    // Importa la instancia configurada del cliente de Supabase desde supabase.js
+    import { supabase } from "./supabase.js";
+    import { iniciarPagina, puedePublicar, puedeEliminar, escapar, leerFavoritas, guardarFavoritas, codigoReceta, pasosReceta } from "./seguridad.js";
+    const perfil = await iniciarPagina();
+
+    // Referencias a los elementos del DOM para mostrar tarjetas y leer los controles de filtrado
+    const contenedor = document.getElementById("contenedorRecetas");
+    const txtBuscar = document.getElementById("buscar");
+    const selCategoria = document.getElementById("categoria-filtro");
+    const btnFiltrar = document.getElementById("btnFiltrar");
+
+    // Diccionario para traducir categoria_id a nombre legible y clase de insignia (badge) 
+    // en cada tarjeta
+    const categoriasInfo = {
+      1: { nombre: "Postres y Repostería", badge: "bg-danger text-white" },
+      2: { nombre: "Comida Saludable", badge: "bg-success text-white" },
+      3: { nombre: "Plato Principal", badge: "bg-warning text-dark" },
+      4: { nombre: "Snacks", badge: "bg-info text-dark" }
+    };
+
+    // Almacena en memoria las recetas devueltas por la última consulta para acceder 
+    // rápido al detalle o favoritas
+    let recetasCargadas = [];
+
+    // [CONSULTA A SUPABASE] Construye la consulta sobre 'recetas' aplicando filtros de texto y 
+    // categoría si existen
+    const consultarRecetas = async () => {
+      const search = txtBuscar.value.trim();
+      const categoriaId = selCategoria.value;
+
+      let query = supabase
+        .from("recetas")
+        .select("id, titulo, categoria_id, descripcion, tiempo_min, costo_estimado, calorias, ingredientes, usuario_auth_id, receta_instrucciones(numero_paso,instruccion), receta_identificadores(codigo)")
+        .order("id", { ascending: false });
+
+      // Busca coincidencias parciales insensibles a mayúsculas/minúsculas en título o ingredientes
+
+
+      // Filtra por categoría exacta si el usuario seleccionó una distinta de "Todas las Categorías"
+      if (categoriaId) {
+        query = query.eq("categoria_id", Number(categoriaId));
+      }
+
+      const { data, error } = await query;
+
+      if (error) {
+        console.error(error);
+        Swal.fire("Error al consultar recetas", error.message, "error");
+        return;
+      }
+
+      const termino = search.toLocaleLowerCase("es-CR");
+      recetasCargadas = (data || []).filter(r => !termino ||
+        String(r.titulo).toLocaleLowerCase("es-CR").includes(termino) ||
+        String(r.ingredientes).toLocaleLowerCase("es-CR").includes(termino));
+      renderizarRecetas(recetasCargadas);
+    };
+
+    // [RENDERIZADO DE TARJETAS] Genera las tarjetas del catálogo o un mensaje vacío 
+    // si no hay resultados
+    const renderizarRecetas = (lista) => {
+      contenedor.innerHTML = "";
+
+      if (!lista.length) {
+        contenedor.innerHTML = `
+          <div class="col-12">
+            <div class="card p-4 text-center text-muted">
+              No se encontraron recetas con los filtros seleccionados.
+            </div>
+          </div>`;
+        return;
+      }
+
+      lista.forEach((r) => {
+        const cat = categoriasInfo[r.categoria_id] || { nombre: "General", badge: "bg-secondary text-white" };
+        const col = document.createElement("div");
+        col.className = "col";
+        col.innerHTML = `
+          <div class="card h-100 shadow-sm p-3">
+            <div class="card-body">
+              <span class="badge ${cat.badge} mb-2">${cat.nombre}</span>
+              <p class="text-muted small mb-1">Código: ${escapar(codigoReceta(r))}</p>
+              <h4 class="card-title fw-bold">${escapar(r.titulo)}</h4>
+              <p class="card-text text-muted">${escapar(r.descripcion)}</p>
+              <ul class="list-group list-group-flush mb-3">
+                <li class="list-group-item px-0">⏱️ <strong>Tiempo:</strong> ${r.tiempo_min} minutos</li>
+                <li class="list-group-item px-0">₡ <strong>Costo Estimado:</strong> ₡${Number(r.costo_estimado).toLocaleString("es-CR")}</li>
+                <li class="list-group-item px-0">🔥 <strong>Calorías:</strong> ${r.calorias} kcal</li>
+              </ul>
+              <div class="d-flex justify-content-between align-items-center">
+                <button type="button" class="btn_explorar_receta btn-detalle" data-id="${r.id}" style="padding: 8px 16px;">Ver Detalle</button>
+                ${puedePublicar(perfil) ? `<button type="button" class="btn btn-outline-danger btn-sm btn-favorita" data-id="${r.id}">❤️ Guardar en Favoritas</button>` : ""}
+                ${puedeEliminar(perfil, r.usuario_auth_id) ? `<button type="button" class="btn btn-outline-danger btn-sm btn-eliminar" data-id="${r.id}">Eliminar receta</button>` : ""}
+              </div>
+            </div>
+          </div>`;
+        contenedor.appendChild(col);
+      });
+    };
+
+    // [EVENTOS DE TARJETA] Delegación de eventos para abrir el modal de detalle 
+    // o guardar la receta en favoritas
+    contenedor.addEventListener("click", async (e) => {
+      // Muestra ingredientes e instrucciones completas en una ventana modal de SweetAlert2
+      const btnDetalle = e.target.closest(".btn-detalle");
+      if (btnDetalle) {
+        const receta = recetasCargadas.find((item) => Number(item.id) === Number(btnDetalle.dataset.id));
+        if (!receta) return;
+
+        Swal.fire({
+          titleText: receta.titulo,
+          html: `
+            <div class="text-start">
+              <p><strong>⏱️ Tiempo:</strong> ${receta.tiempo_min} min | <strong>₡ Costo:</strong> ₡${receta.costo_estimado} | <strong>🔥 Calorías:</strong> ${receta.calorias} kcal</p>
+              <p><strong>Ingredientes:</strong> ${escapar(receta.ingredientes)}</p>
+              <p><strong>Código:</strong> ${escapar(codigoReceta(receta))}</p>
+              <p class="mb-1"><strong>Instrucciones:</strong></p>
+              <ol>${pasosReceta(receta).map(p => `<li>${escapar(p.instruccion)}</li>`).join("") || "<li>Sin instrucciones registradas.</li>"}</ol>
+            </div>`,
+          confirmButtonColor: "#d97706"
+        });
+      }
+
+      const btnEliminar = e.target.closest(".btn-eliminar");
+      if (btnEliminar) {
+        const receta = recetasCargadas.find(r => String(r.id) === btnEliminar.dataset.id);
+        if (!receta || !puedeEliminar(perfil, receta.usuario_auth_id)) return;
+        const confirmar = await Swal.fire({
+          title: "¿Eliminar receta?",
+          text: "Se eliminará la receta y sus instrucciones, código y comentarios.",
+          icon: "warning", showCancelButton: true,
+          confirmButtonText: "Eliminar", cancelButtonText: "Cancelar"
+        });
+        if (!confirmar.isConfirmed) return;
+        const { error } = await supabase.rpc("gastrolab_eliminar_receta", { p_receta_id: receta.id });
+        if (error) return Swal.fire("Error al eliminar", error.message, "error");
+        await Swal.fire("Receta eliminada", "", "success");
+        await consultarRecetas();
+      }
+
+      // Agrega el ID a la lista local de la cuenta autenticada 
+      // evitando duplicados por id
+      const btnFav = e.target.closest(".btn-favorita");
+      if (btnFav) {
+        const receta = recetasCargadas.find((item) => Number(item.id) === Number(btnFav.dataset.id));
+        if (!receta) return;
+
+        if (!puedePublicar(perfil)) return;
+        const favoritas = leerFavoritas(perfil);
+        guardarFavoritas(perfil, [...favoritas, Number(receta.id)]);
+        Swal.fire("Guardada en Favoritas", receta.titulo + " se agregó a Mis Favoritas.", "success");
+      }
+    });
+
+    // [FILTRADO Y CARGA INICIAL] Ejecuta la consulta al pulsar Filtrar y 
+    // carga todas las recetas al abrir la vista
+    btnFiltrar.addEventListener("click", () => consultarRecetas());
+    document.getElementById("formFiltros").addEventListener("submit", e => {
+      e.preventDefault();
+      consultarRecetas();
+    });
+    await consultarRecetas();
+  </script>
+</body>
+</html>

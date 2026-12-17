@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<!-- [CABECERA] Configura idioma, codificación, vista móvil, título de registro, estilos propios y Bootstrap 5 -->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registrarte Ahora - GastroLab</title>
+  <link rel="stylesheet" href="estilos.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+  <!-- [ENCABEZADO Y NAVEGACIÓN] Muestra el nombre de GastroLab y el menú principal hacia las demás vistas -->
+  <header>
+    <h1 id="main-title" class="title">Sabor & Arte</h1>
+    <h2 class="title">GastroLab</h2>
+    <nav class="nav-menu">
+      <ul class="nav-list">
+        <li class="menu-item"><a href="index.html">Inicio</a></li>
+        <li class="menu-item"><a href="explorar_receta.html">Explorar Recetas</a></li>
+        <li class="menu-item" hidden><a href="crear_receta.html">Crear Receta</a></li>
+        <li class="menu-item" hidden><a href="recetas_favoritas.html">Mis Favoritas</a></li>
+        <li class="menu-item"><a href="comunidad.html">Comunidad</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container my-4">
+    <h1 class="title my-3">Acceso a GastroLab</h1>
+    <section class="custom-fieldset p-4 mb-4">
+      <h2 class="custom-legend">Iniciar sesión</h2>
+      <form id="formLogin">
+        <div class="form-row-2col">
+          <div class="form-field">
+            <label for="loginCorreo" class="form-label">Correo electrónico</label>
+            <input id="loginCorreo" type="email" class="form-control" required autocomplete="email">
+          </div>
+          <div class="form-field">
+            <label for="loginClave" class="form-label">Contraseña</label>
+            <input id="loginClave" class="form-control" type="password" required autocomplete="current-password">
+          </div>
+        </div>
+        <div class="form-button-container">
+          <button type="submit" class="btn_crear_receta">Iniciar sesión</button>
+        </div>
+      </form>
+    </section>
+    <h2 class="title my-3">Registrar nuevo Creador</h2>
+    <p class="text-center text-muted">El perfil Administrador es asignado únicamente en Supabase.</p>
+
+    <!-- [FORMULARIO DE REGISTRO] Registra un Creador mediante Supabase Auth -->
+    <form id="formRegistro" class="guardar-form">
+      <fieldset class="custom-fieldset">
+        <legend class="custom-legend">Información de la Cuenta</legend>
+
+        <!-- Fila 1: Nombre Completo y Correo electrónico del usuario -->
+        <div class="form-row-2col">
+          <div class="form-field">
+            <label class="form-label" for="nombre">Nombre Completo: *</label>
+            <input class="form-control" type="text" id="nombre" name="nombre" required placeholder="Ej. Alejandro Barrantes">
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="correo">Correo Electrónico: *</label>
+            <input class="form-control" type="email" id="correo" name="correo" required placeholder="usuario@gastrolab.ac.cr">
+          </div>
+        </div>
+
+        <!-- Fila 2: Contraseña y perfil público Creador -->
+        <div class="form-row-2col">
+          <div class="form-field">
+            <label class="form-label" for="password">Contraseña: *</label>
+            <input class="form-control" type="password" id="password" name="password" required minlength="8" autocomplete="new-password" placeholder="Mínimo 8 caracteres">
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="rol">Tipo de Perfil: *</label>
+            <select class="form-control" id="rol" name="rol" required>
+              <option value="Creador">Creador de Recetas</option>
+              
+            </select>
+          </div>
+        </div>
+
+        <!-- [BLOQUE CONDICIONAL 1: CREADOR] Campos visibles cuando el rol es Creador: especialidad y presupuesto semanal -->
+        <div id="camposCreador" class="form-row-2col">
+          <div class="form-field">
+            <label class="form-label" for="especialidad">Especialidad / Preferencia Alimentaria: *</label>
+            <select class="form-control" id="especialidad" name="especialidad" required>
+              <option value="">Seleccione una opción...</option>
+              <option value="Plato Principal">Plato Principal</option>
+              <option value="Comida Saludable">Comida Saludable</option>
+              <option value="Postres y Repostería">Postres y Repostería</option>
+              <option value="Snacks">Snacks</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="presupuesto">Presupuesto Semanal Estimado (₡):</label>
+            <input class="form-control" type="number" id="presupuesto" name="presupuesto" min="1000" placeholder="Ej. 25000">
+          </div>
+        </div>
+
+        <!-- [BOTONES DE ACCIÓN] Envía el formulario para registrar en Supabase o permite entrar directo como Visitante -->
+        <div class="form-button-container" style="gap: 12px; flex-wrap: wrap;">
+          <button class="btn_crear_receta" type="submit">Completar Registro</button>
+          <button id="btnVisitante" class="btn btn-outline-secondary rounded-pill px-4 py-2 fw-semibold" type="button">
+            Entrar como Visitante
+          </button>
+        </div>
+      </fieldset>
+    </form>
+  </main>
+
+  <!-- [PIE DE PÁGINA] Muestra derechos del proyecto y enlace de soporte de GastroLab -->
+  <footer>
+    <p>&copy; 2026 Plataforma Gastronómica GastroLab</p>
+    <p>Soporte: <a href="mailto:soporte@gastrolab.ac.cr">GastroLab</a></p>
+  </footer>
+
+  <!-- [LÓGICA DE REGISTRO Y MODO VISITANTE] Gestiona campos por rol, acceso visitante e inserción en Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script type="module">
+    import { supabase } from "./supabase.js";
+    import { iniciarPagina, obtenerPerfil, cerrarSesion, puedePublicar } from "./seguridad.js";
+    const formRegistro = document.getElementById("formRegistro");
+    const formLogin = document.getElementById("formLogin");
+    const btnVisitante = document.getElementById("btnVisitante");
+    await iniciarPagina();
+
+    async function entrar() {
+      const perfil = await obtenerPerfil();
+      if (!puedePublicar(perfil)) throw new Error("El perfil está inactivo o no autorizado.");
+      await Swal.fire("Bienvenido(a)", perfil.nombre + " · " + perfil.rol, "success");
+      location.replace("explorar_receta.html");
+    }
+
+    formLogin.addEventListener("submit", async e => {
+      e.preventDefault();
+      try {
+        const { error } = await supabase.auth.signInWithPassword({
+          email: document.getElementById("loginCorreo").value.trim(),
+          password: document.getElementById("loginClave").value
+        });
+        if (error) throw error;
+        await entrar();
+      } catch (error) { Swal.fire("No se pudo iniciar sesión", error.message, "error"); }
+    });
+
+    formRegistro.addEventListener("submit", async e => {
+      e.preventDefault();
+      const nombre = document.getElementById("nombre").value.trim();
+      const email = document.getElementById("correo").value.trim();
+      const password = document.getElementById("password").value;
+      const especialidad = document.getElementById("especialidad").value;
+      const presupuesto = document.getElementById("presupuesto").value;
+      if (!nombre || !especialidad || password.length < 8) {
+        return Swal.fire("Campos incompletos", "Indica tu nombre, especialidad y contraseña de al menos 8 caracteres.", "warning");
+      }
+      try {
+        // No enviamos un rol ni escribimos contraseñas en la tabla usuarios.
+        const { data, error } = await supabase.auth.signUp({
+          email, password,
+          options: {
+            data: { nombre, especialidad, presupuesto },
+            emailRedirectTo: new URL("registro.html", location.href).href
+          }
+        });
+        if (error) throw error;
+        if (data.session) await entrar();
+        else {
+          await Swal.fire("Confirma tu correo", "Si el registro procede, recibirás un enlace. Confirma tu correo y luego inicia sesión.", "info");
+          formRegistro.reset();
+        }
+      } catch (error) { Swal.fire("No se pudo registrar", error.message, "error"); }
+    });
+
+    btnVisitante.addEventListener("click", async () => {
+      if (await cerrarSesion()) location.replace("explorar_receta.html");
+    });
+  </script>
+</body>
+</html>

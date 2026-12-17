@@ -1,0 +1,52 @@
+erDiagram
+    AUTH_USERS o|--o| USUARIOS : autentica
+    USUARIOS o|--o{ RECETAS : publica
+    USUARIOS o|--o{ COMENTARIOS : escribe
+    RECETAS ||--o{ COMENTARIOS : recibe
+    RECETAS ||--o{ RECETA_INSTRUCCIONES : contiene
+    RECETAS ||--|| RECETA_IDENTIFICADORES : identifica
+
+    AUTH_USERS {
+        uuid id PK
+        string email
+    }
+    USUARIOS {
+        uuid auth_id FK,UK
+        string nombre
+        string correo
+        string rol
+        boolean activo
+        string preferencia_dieta
+        decimal presupuesto_semanal
+    }
+    RECETAS {
+        bigint id PK
+        uuid usuario_auth_id FK
+        int categoria_id
+        string titulo
+        string descripcion
+        int tiempo_min
+        int calorias
+        decimal costo_estimado
+        string ingredientes
+    }
+    RECETA_INSTRUCCIONES {
+        bigint id PK
+        bigint receta_id FK
+        int numero_paso
+        string instruccion
+    }
+    RECETA_IDENTIFICADORES {
+        bigint receta_id PK,FK
+        string codigo UK
+        timestamp fecha_asignacion
+    }
+    COMENTARIOS {
+        bigint id PK
+        uuid usuario_auth_id FK
+        bigint receta_id FK
+        string autor
+        int calificacion
+        string contenido
+        timestamp created_at
+    }
